@@ -63,11 +63,22 @@ require_once __DIR__ . '/../includes/navbar.php';
     <h3>Daftar Menu Unggulan</h3>
     <div class="grid-3">
         <?php foreach ($menus as $m): ?>
-            <div style="border:1.5px solid var(--border-color); border-radius:16px; padding:18px;">
-                <span class="badge badge-warning"><?= AuthHelper::e($m['category_name']) ?></span>
-                <h4 style="margin:10px 0 6px;"><?= AuthHelper::e($m['name']) ?></h4>
-                <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:12px;"><?= AuthHelper::e($m['description']) ?></p>
-                <strong style="color:var(--primary); font-size:1.05rem;">Rp <?= number_format($m['price'], 0, ',', '.') ?></strong>
+            <div style="border:1.5px solid var(--border-color); border-radius:16px; overflow:hidden; background:#fff; display:flex; flex-direction:column;">
+                <div style="width:100%; height:170px; background:#f3f4f6; overflow:hidden;">
+                    <img src="assets/img/menus/<?= !empty($m['image']) ? AuthHelper::e($m['image']) : 'default-menu.jpg' ?>" 
+                         alt="<?= AuthHelper::e($m['name']) ?>" 
+                         style="width:100%; height:100%; object-fit:cover;">
+                </div>
+                <div style="padding:16px; flex:1; display:flex; flex-direction:column; justify-content:space-between;">
+                    <div>
+                        <span class="badge badge-warning"><?= AuthHelper::e($m['category_name']) ?></span>
+                        <h4 style="margin:10px 0 6px;"><?= AuthHelper::e($m['name']) ?></h4>
+                        <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:12px;">
+                            <?= AuthHelper::e($m['description']) ?>
+                        </p>
+                    </div>
+                    <strong style="color:var(--primary);">Rp <?= number_format($m['price'], 0, ',', '.') ?></strong>
+                </div>
             </div>
         <?php endforeach; ?>
     </div>

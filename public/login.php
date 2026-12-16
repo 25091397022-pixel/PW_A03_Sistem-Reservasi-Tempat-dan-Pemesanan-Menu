@@ -52,7 +52,7 @@ require_once __DIR__ . '/../includes/navbar.php';
 
         <form method="POST">
             <div class="form-group">
-                <label>Email (Pelanggan) / Username (Staf)</label>
+                <label>Email / Username</label>
                 <input type="text" name="identity" placeholder="Contoh: zaskiya@gmail.com atau admin" required autofocus>
             </div>
             <div class="form-group">
@@ -64,13 +64,6 @@ require_once __DIR__ . '/../includes/navbar.php';
 
         <div style="text-align:center; margin-top:16px; font-size:0.9rem;">
             Belum punya akun pelanggan? <a href="register.php" style="color:var(--primary); font-weight:600;">Daftar di sini</a>
-        </div>
-
-        <div style="margin-top:20px; padding-top:14px; border-top:1px dashed var(--border-color); font-size:0.82rem; color:var(--text-muted);">
-            <strong>Akun Demo (Password: <code>password</code>):</strong><br>
-            &bull; Admin: <code>admin</code><br>
-            &bull; Kasir: <code>kasir1</code><br>
-            &bull; Pelanggan: <code>zaskiya@gmail.com</code>
         </div>
     </div>
 </div>
