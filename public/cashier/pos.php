@@ -27,7 +27,6 @@ if (isset($_POST['open_walkin'])) {
     try {
         $db->beginTransaction();
 
-        // Kunci baris meja agar tidak bentrok dengan pelanggan online di detik yang sama
         $stmtLock = $db->prepare("SELECT status FROM dining_tables WHERE id = ? FOR UPDATE");
         $stmtLock->execute([$tableId]);
         $currentStatus = $stmtLock->fetchColumn();
@@ -122,11 +121,17 @@ if (isset($_POST['pay_order'])) {
     exit;
 }
 
-// 6. Void Order / Hapus Draft & Kosongkan Meja
+// 6. Void Order / Hapus Draft dengan OTP Admin & Reason
 if (isset($_POST['void_order'])) {
-    $orderId = (int)$_POST['order_id'];
+    $orderId    = (int)$_POST['order_id'];
+    $voidReason = trim($_POST['void_reason'] ?? '');
+    $adminOtp   = trim($_POST['admin_otp'] ?? '');
 
     try {
+        if ($voidReason === '') {
+            throw new Exception("Alasan pembatalan (Reason) wajib diisi!");
+        }
+
         $db->beginTransaction();
 
         $stmtOrd = $db->prepare("SELECT dining_table_id, reservation_id, status FROM orders WHERE id = ? FOR UPDATE");
@@ -138,12 +143,18 @@ if (isset($_POST['void_order'])) {
         }
 
         if ($ord['status'] === 'draft') {
-            // Hapus bersih draft beserta itemnya
+            // Hapus draft sebelum masuk dapur
             $db->prepare("DELETE FROM order_items WHERE order_id = ?")->execute([$orderId]);
             $db->prepare("DELETE FROM orders WHERE id = ?")->execute([$orderId]);
         } else {
-            // Jika sudah masuk dapur (ordered), tandai sebagai void/cancelled untuk jejak audit
-            $db->prepare("UPDATE orders SET status = 'cancelled' WHERE id = ?")->execute([$orderId]);
+            // Status 'ordered' (sudah masuk dapur) WAJIB verifikasi OTP dari Admin
+            if (!AuthHelper::verifyVoidOtp($adminOtp)) {
+                throw new Exception("Kode OTP Admin salah atau sudah kedaluwarsa! Minta kode OTP terbaru dari Admin.");
+            }
+
+            $recordedReason = $voidReason . ' (Void by: ' . ($_SESSION['name'] ?? 'Kasir') . ')';
+            $db->prepare("UPDATE orders SET status = 'cancelled', void_reason = ? WHERE id = ?")
+               ->execute([$recordedReason, $orderId]);
         }
 
         // Kosongkan kembali meja
@@ -151,7 +162,7 @@ if (isset($_POST['void_order'])) {
             $db->prepare("UPDATE dining_tables SET status = 'available' WHERE id = ?")->execute([$ord['dining_table_id']]);
         }
 
-        // Jika berasal dari reservasi, ubah status reservasi menjadi cancelled agar tidak menggantung
+        // Batalkan reservasi terkait jika ada
         if (!empty($ord['reservation_id'])) {
             $db->prepare("UPDATE reservations SET status = 'cancelled' WHERE id = ?")->execute([$ord['reservation_id']]);
         }
@@ -374,13 +385,31 @@ require_once __DIR__ . '/../../includes/navbar.php';
                 <button type="submit" name="pay_order" class="btn btn-primary w-100" onclick="return confirm('Konfirmasi pelunasan pembayaran?')">Bayar & Selesaikan Meja</button>
             </form>
 
-            <!-- Tombol Void Order / Hapus Draft -->
-            <form method="POST" style="margin-top:10px;" onsubmit="return confirm('Yakin ingin membatalkan (Void) pesanan ini dan mengosongkan meja?')">
-                <input type="hidden" name="order_id" value="<?= $activeOrder['id'] ?>">
-                <button type="submit" name="void_order" class="btn w-100" style="background:#fee2e2; color:#dc2626; border:1px solid #fecaca; font-weight:600;">
-                    <?= $activeOrder['status'] === 'draft' ? 'Hapus Draft & Kosongkan Meja' : 'Void / Batalkan Pesanan' ?>
-                </button>
-            </form>
+            <!-- Panel Void Order / Hapus Draft dengan OTP Admin & Reason -->
+            <details style="margin-top:14px; background:#fef2f2; border:1px solid #fecaca; border-radius:12px; padding:12px;">
+                <summary style="cursor:pointer; color:#dc2626; font-weight:700; font-size:0.9rem;">
+                    <?= $activeOrder['status'] === 'draft' ? 'Hapus Draft & Kosongkan Meja' : 'Void / Batalkan Pesanan (Perlu OTP Admin)' ?>
+                </summary>
+                <form method="POST" style="margin-top:12px;" onsubmit="return confirm('Yakin ingin membatalkan pesanan ini dan mengosongkan meja?')">
+                    <input type="hidden" name="order_id" value="<?= $activeOrder['id'] ?>">
+                    
+                    <div class="form-group" style="margin-bottom:10px;">
+                        <label style="font-size:0.82rem; color:#991b1b;">Alasan Pembatalan (Reason) *</label>
+                        <input type="text" name="void_reason" placeholder="Contoh: Tamu batal pesan / salah input meja" required>
+                    </div>
+
+                    <?php if ($activeOrder['status'] !== 'draft'): ?>
+                        <div class="form-group" style="margin-bottom:10px;">
+                            <label style="font-size:0.82rem; color:#991b1b;">Kode OTP dari Admin (6 Digit) *</label>
+                            <input type="text" name="admin_otp" maxlength="6" pattern="\d{6}" placeholder="Masukkan 6 digit OTP Admin" required>
+                        </div>
+                    <?php endif; ?>
+
+                    <button type="submit" name="void_order" class="btn w-100" style="background:#dc2626; color:#fff; font-weight:600;">
+                        <?= $activeOrder['status'] === 'draft' ? 'Konfirmasi Hapus Draft' : 'Konfirmasi Void Order' ?>
+                    </button>
+                </form>
+            </details>
         <?php endif; ?>
     </div>
 </div>

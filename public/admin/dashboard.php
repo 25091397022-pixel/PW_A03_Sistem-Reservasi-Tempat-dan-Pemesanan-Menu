@@ -47,7 +47,15 @@ require_once __DIR__ . '/../../includes/navbar.php';
 ?>
 
 <h1 class="page-title">Dashboard</h1>
-
+<div class="card" style="background: #fef2f2; border: 1.5px solid #fecaca; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <div>
+        <strong style="color: #991b1b; font-size: 1rem;">🔐 Kode OTP Otorisasi Void Kasir</strong>
+        <p style="margin: 4px 0 0 0; font-size: 0.85rem; color: #7f1d1d;">Berikan kode 6 digit ini kepada kasir hanya jika menyetujui pembatalan (Void) pesanan yang sudah masuk dapur. Kode diperbarui otomatis setiap 5 menit.</p>
+    </div>
+    <div style="background: #dc2626; color: #fff; font-size: 1.5rem; font-weight: 800; letter-spacing: 4px; padding: 10px 20px; border-radius: 12px;">
+        <?= \App\Helpers\AuthHelper::generateVoidOtp() ?>
+    </div>
+</div>
 <div class="grid-3">
     <div class="card kpi-purple">
         <div style="font-weight:600;">Total Penjualan Lunas</div>

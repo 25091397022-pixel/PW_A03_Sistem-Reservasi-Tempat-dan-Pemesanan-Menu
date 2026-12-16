@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Waktu pembuatan: 16 Des 2026 pada 18.11
+-- Waktu pembuatan: 16 Des 2026 pada 19.34
 -- Versi server: 10.11.16-MariaDB
 -- Versi PHP: 8.5.12
 
@@ -69,13 +69,13 @@ CREATE TABLE `dining_tables` (
 --
 
 INSERT INTO `dining_tables` (`id`, `area_id`, `table_number`, `capacity`, `status`, `pos_x`, `pos_y`, `created_at`, `updated_at`) VALUES
-(1, 1, '01', 2, 'available', 1, 1, '2026-12-16 06:08:23', '2026-12-16 06:45:55'),
+(1, 1, '01', 2, 'available', 1, 1, '2026-12-16 06:08:23', '2026-12-16 17:34:22'),
 (2, 1, '02', 4, 'available', 2, 1, '2026-12-16 06:08:23', '2026-12-16 06:08:23'),
 (3, 1, '03', 4, 'available', 3, 1, '2026-12-16 06:08:23', '2026-12-16 06:08:23'),
 (4, 1, '04', 6, 'available', 1, 2, '2026-12-16 06:08:23', '2026-12-16 06:08:23'),
 (5, 1, '05', 4, 'available', 2, 2, '2026-12-16 06:08:23', '2026-12-16 06:08:23'),
 (6, 2, '06', 4, 'available', 1, 1, '2026-12-16 06:08:23', '2026-12-16 06:08:23'),
-(7, 2, '07', 4, 'occupied', 2, 1, '2026-12-16 06:08:23', '2026-12-16 06:47:22'),
+(7, 2, '07', 4, 'available', 2, 1, '2026-12-16 06:08:23', '2026-12-16 17:27:43'),
 (8, 3, 'VIP-1', 10, 'available', 1, 1, '2026-12-16 06:08:23', '2026-12-16 06:08:23');
 
 -- --------------------------------------------------------
@@ -155,6 +155,7 @@ CREATE TABLE `orders` (
   `pax` tinyint(3) UNSIGNED NOT NULL DEFAULT 1,
   `order_type` enum('dine_in','takeaway') NOT NULL DEFAULT 'dine_in',
   `status` enum('draft','ordered','paid','cancelled') NOT NULL DEFAULT 'draft',
+  `void_reason` varchar(255) DEFAULT NULL,
   `subtotal` decimal(12,2) NOT NULL DEFAULT 0.00,
   `discount_amount` decimal(12,2) NOT NULL DEFAULT 0.00,
   `service_amount` decimal(12,2) NOT NULL DEFAULT 0.00,
@@ -168,13 +169,14 @@ CREATE TABLE `orders` (
 -- Dumping data untuk tabel `orders`
 --
 
-INSERT INTO `orders` (`id`, `order_number`, `reservation_id`, `dining_table_id`, `user_id`, `promo_id`, `guest_name`, `pax`, `order_type`, `status`, `subtotal`, `discount_amount`, `service_amount`, `tax_amount`, `total_amount`, `created_at`, `updated_at`) VALUES
-(1, 'TS-0101', NULL, 5, 2, NULL, 'Budi Santoso', 3, 'dine_in', 'paid', 116000.00, 0.00, 3480.00, 11948.00, 131428.00, '2026-12-15 06:08:23', '2026-12-16 06:08:23'),
-(2, 'TS-0100', NULL, 2, 2, NULL, 'Siti Aminah', 2, 'dine_in', 'paid', 78000.00, 0.00, 2340.00, 8034.00, 88374.00, '2026-12-14 06:08:23', '2026-12-16 06:08:23'),
-(3, 'TS-261216-423', NULL, 1, 2, 1, 'Zaskiya', 2, 'dine_in', 'paid', 86000.00, 8600.00, 2322.00, 7972.00, 87694.00, '2026-12-16 06:14:35', '2026-12-16 06:24:10'),
-(4, 'ORD-261216-1B8C', 1, 1, 3, 2, 'Adia Mecca', 2, 'dine_in', 'paid', 106000.00, 15000.00, 2730.00, 9373.00, 103103.00, '2026-12-16 06:20:22', '2026-12-16 06:45:55'),
-(5, 'TS-261216-119', NULL, 7, 2, 1, 'Intan', 4, 'dine_in', 'ordered', 225000.00, 22500.00, 6075.00, 20858.00, 229433.00, '2026-12-16 06:47:22', '2026-12-16 06:50:59'),
-(6, 'ORD-261216-CD06', 2, 8, 3, NULL, 'Zaskiya', 10, 'dine_in', 'draft', 0.00, 0.00, 0.00, 0.00, 0.00, '2026-12-16 06:52:25', '2026-12-16 06:52:25');
+INSERT INTO `orders` (`id`, `order_number`, `reservation_id`, `dining_table_id`, `user_id`, `promo_id`, `guest_name`, `pax`, `order_type`, `status`, `void_reason`, `subtotal`, `discount_amount`, `service_amount`, `tax_amount`, `total_amount`, `created_at`, `updated_at`) VALUES
+(1, 'TS-0101', NULL, 5, 2, NULL, 'Budi Santoso', 3, 'dine_in', 'paid', NULL, 116000.00, 0.00, 3480.00, 11948.00, 131428.00, '2026-12-15 06:08:23', '2026-12-16 06:08:23'),
+(2, 'TS-0100', NULL, 2, 2, NULL, 'Siti Aminah', 2, 'dine_in', 'paid', NULL, 78000.00, 0.00, 2340.00, 8034.00, 88374.00, '2026-12-14 06:08:23', '2026-12-16 06:08:23'),
+(3, 'TS-261216-423', NULL, 1, 2, 1, 'Zaskiya', 2, 'dine_in', 'paid', NULL, 86000.00, 8600.00, 2322.00, 7972.00, 87694.00, '2026-12-16 06:14:35', '2026-12-16 06:24:10'),
+(4, 'ORD-261216-1B8C', 1, 1, 3, 2, 'Adia Mecca', 2, 'dine_in', 'paid', NULL, 106000.00, 15000.00, 2730.00, 9373.00, 103103.00, '2026-12-16 06:20:22', '2026-12-16 06:45:55'),
+(5, 'TS-261216-119', NULL, 7, 2, 1, 'Intan', 4, 'dine_in', 'paid', NULL, 225000.00, 22500.00, 6075.00, 20858.00, 229433.00, '2026-12-16 06:47:22', '2026-12-16 17:27:43'),
+(6, 'ORD-261216-CD06', 2, 8, 3, NULL, 'Zaskiya', 10, 'dine_in', 'draft', NULL, 0.00, 0.00, 0.00, 0.00, 0.00, '2026-12-16 06:52:25', '2026-12-16 06:52:25'),
+(7, 'TS-261216-176', NULL, 1, 2, 1, 'Abdul', 2, 'dine_in', 'cancelled', NULL, 32000.00, 0.00, 960.00, 3296.00, 36256.00, '2026-12-16 17:32:30', '2026-12-16 17:34:22');
 
 -- --------------------------------------------------------
 
@@ -217,7 +219,8 @@ INSERT INTO `order_items` (`id`, `order_id`, `menu_id`, `quantity`, `unit_price`
 (15, 5, 2, 1, 35000.00, 35000.00, '', 'cooking', '2026-12-16 06:47:35', '2026-12-16 06:51:26'),
 (16, 5, 3, 1, 34000.00, 34000.00, '', 'cooking', '2026-12-16 06:47:39', '2026-12-16 06:51:27'),
 (17, 5, 8, 4, 18000.00, 72000.00, '', 'cooking', '2026-12-16 06:47:48', '2026-12-16 06:51:28'),
-(18, 5, 4, 1, 20000.00, 20000.00, '', 'cooking', '2026-12-16 06:47:55', '2026-12-16 06:51:30');
+(18, 5, 4, 1, 20000.00, 20000.00, '', 'cooking', '2026-12-16 06:47:55', '2026-12-16 06:51:30'),
+(19, 7, 1, 1, 32000.00, 32000.00, 'no kacang', 'new', '2026-12-16 17:32:48', '2026-12-16 17:32:48');
 
 -- --------------------------------------------------------
 
@@ -272,7 +275,8 @@ INSERT INTO `payments` (`id`, `order_id`, `cashier_id`, `method`, `amount`, `ref
 (1, 1, 2, 'qris', 131428.00, 'QRIS-2026121501', 'success', '2026-12-15 13:08:23', '2026-12-16 06:08:23', '2026-12-16 06:08:23'),
 (2, 2, 2, 'cash', 88374.00, NULL, 'success', '2026-12-14 13:08:23', '2026-12-16 06:08:23', '2026-12-16 06:08:23'),
 (3, 3, 2, 'debit', 87694.00, NULL, 'success', '2026-12-16 13:24:10', '2026-12-16 06:24:10', '2026-12-16 06:24:10'),
-(4, 4, 2, 'debit', 103103.00, NULL, 'success', '2026-12-16 13:45:55', '2026-12-16 06:45:55', '2026-12-16 06:45:55');
+(4, 4, 2, 'debit', 103103.00, NULL, 'success', '2026-12-16 13:45:55', '2026-12-16 06:45:55', '2026-12-16 06:45:55'),
+(5, 5, 2, 'cash', 229433.00, NULL, 'success', '2026-12-17 00:27:43', '2026-12-16 17:27:43', '2026-12-16 17:27:43');
 
 -- --------------------------------------------------------
 
@@ -484,13 +488,13 @@ ALTER TABLE `menu_categories`
 -- AUTO_INCREMENT untuk tabel `orders`
 --
 ALTER TABLE `orders`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT untuk tabel `order_items`
 --
 ALTER TABLE `order_items`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=19;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=21;
 
 --
 -- AUTO_INCREMENT untuk tabel `outlets`
@@ -502,7 +506,7 @@ ALTER TABLE `outlets`
 -- AUTO_INCREMENT untuk tabel `payments`
 --
 ALTER TABLE `payments`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT untuk tabel `promos`

@@ -51,4 +51,34 @@ class AuthHelper
         };
         exit;
     }
-}
+public static function generateVoidOtp(): string
+    {
+        // Slot waktu per 5 menit (300 detik)
+        $timeSlice = floor(time() / 300);
+        $secretKey = 'TEMAN_SETIA_VOID_OTP_SECRET_2026';
+        $hash = hash_hmac('sha256', (string)$timeSlice, $secretKey);
+        // Ambil 6 digit angka
+        $code = hexdec(substr($hash, 0, 8)) % 1000000;
+        return str_pad((string)$code, 6, '0', STR_PAD_LEFT);
+    }
+
+    public static function verifyVoidOtp(string $inputOtp): bool
+    {
+        $inputOtp = trim($inputOtp);
+        if ($inputOtp === '') {
+            return false;
+        }
+        $secretKey = 'TEMAN_SETIA_VOID_OTP_SECRET_2026';
+        $currentSlice = floor(time() / 300);
+
+        // Cek slot waktu sekarang dan 1 slot sebelumnya (toleransi perpindahan menit)
+        for ($i = 0; $i <= 1; $i++) {
+            $hash = hash_hmac('sha256', (string)($currentSlice - $i), $secretKey);
+            $validCode = str_pad((string)(hexdec(substr($hash, 0, 8)) % 1000000), 6, '0', STR_PAD_LEFT);
+            if (hash_equals($validCode, $inputOtp)) {
+                return true;
+            }
+        }
+        return false;
+    }
+    }
