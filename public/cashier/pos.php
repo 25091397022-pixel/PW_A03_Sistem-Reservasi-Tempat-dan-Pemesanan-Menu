@@ -75,6 +75,18 @@ if (isset($_POST['add_item'])) {
     exit;
 }
 
+// 2b. Hapus item satuan dari order (jika masih new/draft)
+if (isset($_POST['remove_item'])) {
+    $itemId  = (int)$_POST['item_id'];
+    $orderId = (int)$_POST['order_id'];
+
+    $db->prepare("DELETE FROM order_items WHERE id = ? AND order_id = ?")->execute([$itemId, $orderId]);
+    $billing->recalculateOrder($orderId);
+
+    header("Location: pos.php?table_id=" . $selectedTableId);
+    exit;
+}
+
 // 3. Terapkan Kode Promo
 if (isset($_POST['apply_promo'])) {
     $orderId = (int)$_POST['order_id'];
@@ -108,6 +120,51 @@ if (isset($_POST['pay_order'])) {
     $billing->processPayment($orderId, (int)$_SESSION['user_id'], $method, $refNo);
     header("Location: print_bill.php?order_id=" . $orderId);
     exit;
+}
+
+// 6. Void Order / Hapus Draft & Kosongkan Meja
+if (isset($_POST['void_order'])) {
+    $orderId = (int)$_POST['order_id'];
+
+    try {
+        $db->beginTransaction();
+
+        $stmtOrd = $db->prepare("SELECT dining_table_id, reservation_id, status FROM orders WHERE id = ? FOR UPDATE");
+        $stmtOrd->execute([$orderId]);
+        $ord = $stmtOrd->fetch();
+
+        if (!$ord || !in_array($ord['status'], ['draft', 'ordered'], true)) {
+            throw new Exception("Pesanan tidak ditemukan atau sudah dibayar/dibatalkan.");
+        }
+
+        if ($ord['status'] === 'draft') {
+            // Hapus bersih draft beserta itemnya
+            $db->prepare("DELETE FROM order_items WHERE order_id = ?")->execute([$orderId]);
+            $db->prepare("DELETE FROM orders WHERE id = ?")->execute([$orderId]);
+        } else {
+            // Jika sudah masuk dapur (ordered), tandai sebagai void/cancelled untuk jejak audit
+            $db->prepare("UPDATE orders SET status = 'cancelled' WHERE id = ?")->execute([$orderId]);
+        }
+
+        // Kosongkan kembali meja
+        if (!empty($ord['dining_table_id'])) {
+            $db->prepare("UPDATE dining_tables SET status = 'available' WHERE id = ?")->execute([$ord['dining_table_id']]);
+        }
+
+        // Jika berasal dari reservasi, ubah status reservasi menjadi cancelled agar tidak menggantung
+        if (!empty($ord['reservation_id'])) {
+            $db->prepare("UPDATE reservations SET status = 'cancelled' WHERE id = ?")->execute([$ord['reservation_id']]);
+        }
+
+        $db->commit();
+        header("Location: pos.php?voided=1");
+        exit;
+    } catch (Exception $e) {
+        if ($db->inTransaction()) {
+            $db->rollBack();
+        }
+        $posError = $e->getMessage();
+    }
 }
 
 // Ambil semua meja + order aktif jika ada
@@ -158,6 +215,9 @@ require_once __DIR__ . '/../../includes/navbar.php';
 <?php endif; ?>
 <?php if (isset($_GET['sent'])): ?>
     <div class="alert alert-success">Pesanan berhasil dikirim ke antrean dapur!</div>
+<?php endif; ?>
+<?php if (isset($_GET['voided'])): ?>
+    <div class="alert alert-warning">Pesanan berhasil dibatalkan (Void) dan meja telah dikosongkan kembali.</div>
 <?php endif; ?>
 
 <div class="pos-layout">
@@ -236,6 +296,7 @@ require_once __DIR__ . '/../../includes/navbar.php';
                             <th>QTY</th>
                             <th>DAPUR</th>
                             <th style="text-align:right;">TOTAL</th>
+                            <th></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -248,6 +309,15 @@ require_once __DIR__ . '/../../includes/navbar.php';
                             <td><?= $item['quantity'] ?></td>
                             <td><span class="badge badge-info"><?= $item['kitchen_status'] ?></span></td>
                             <td style="text-align:right;">Rp <?= number_format($item['line_total'], 0, ',', '.') ?></td>
+                            <td style="text-align:right;">
+                                <?php if ($item['kitchen_status'] === 'new'): ?>
+                                    <form method="POST" style="display:inline;" onsubmit="return confirm('Hapus item ini dari pesanan?')">
+                                        <input type="hidden" name="order_id" value="<?= $activeOrder['id'] ?>">
+                                        <input type="hidden" name="item_id" value="<?= $item['id'] ?>">
+                                        <button type="submit" name="remove_item" class="btn btn-sm" style="background:#fee2e2; color:#dc2626; padding:2px 8px; border-radius:6px;" title="Hapus Item">&times;</button>
+                                    </form>
+                                <?php endif; ?>
+                            </td>
                         </tr>
                         <?php endforeach; ?>
                     </tbody>
@@ -302,6 +372,14 @@ require_once __DIR__ . '/../../includes/navbar.php';
                     <input type="text" name="reference_no" placeholder="No. Ref (opsional)">
                 </div>
                 <button type="submit" name="pay_order" class="btn btn-primary w-100" onclick="return confirm('Konfirmasi pelunasan pembayaran?')">Bayar & Selesaikan Meja</button>
+            </form>
+
+            <!-- Tombol Void Order / Hapus Draft -->
+            <form method="POST" style="margin-top:10px;" onsubmit="return confirm('Yakin ingin membatalkan (Void) pesanan ini dan mengosongkan meja?')">
+                <input type="hidden" name="order_id" value="<?= $activeOrder['id'] ?>">
+                <button type="submit" name="void_order" class="btn w-100" style="background:#fee2e2; color:#dc2626; border:1px solid #fecaca; font-weight:600;">
+                    <?= $activeOrder['status'] === 'draft' ? 'Hapus Draft & Kosongkan Meja' : 'Void / Batalkan Pesanan' ?>
+                </button>
             </form>
         <?php endif; ?>
     </div>
