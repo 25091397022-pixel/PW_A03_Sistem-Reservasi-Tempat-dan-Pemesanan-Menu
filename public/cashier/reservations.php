@@ -17,27 +17,58 @@ if (isset($_GET['action'], $_GET['id'])) {
     } elseif ($act === 'reject') {
         $db->prepare("UPDATE reservations SET status = 'cancelled' WHERE id = ?")->execute([$id]);
     } elseif ($act === 'checkin') {
-        // Ubah reservasi -> checked_in, meja -> occupied, dan pastikan ada order aktif
         $stmt = $db->prepare("SELECT * FROM reservations WHERE id = ?");
         $stmt->execute([$id]);
         $res = $stmt->fetch();
 
         if ($res) {
-            $db->prepare("UPDATE reservations SET status = 'checked_in' WHERE id = ?")->execute([$id]);
-            $db->prepare("UPDATE dining_tables SET status = 'occupied' WHERE id = ?")->execute([$res['dining_table_id']]);
+            try {
+                $db->beginTransaction();
 
-            // Cek apakah sudah ada order pre-order
-            $cekOrd = $db->prepare("SELECT id FROM orders WHERE reservation_id = ?");
-            $cekOrd->execute([$id]);
-            $ordId = $cekOrd->fetchColumn();
+                // Kunci baris meja agar tidak bentrok (race condition)
+                $stmtLock = $db->prepare("SELECT status FROM dining_tables WHERE id = ? FOR UPDATE");
+                $stmtLock->execute([$res['dining_table_id']]);
+                $tableStatus = $stmtLock->fetchColumn();
 
-            if (!$ordId) {
-                $orderNum = 'TS-' . date('ymd') . '-' . rand(100, 999);
-                $db->prepare("INSERT INTO orders (order_number, reservation_id, dining_table_id, user_id, guest_name, pax, order_type, status) VALUES (?, ?, ?, ?, ?, ?, 'dine_in', 'draft')")
-                   ->execute([$orderNum, $id, $res['dining_table_id'], $_SESSION['user_id'], $res['guest_name'], $res['pax']]);
+                // Cek apakah masih ada order aktif (draft/ordered) lain di meja ini
+                $stmtAktif = $db->prepare("
+                    SELECT COUNT(*) FROM orders 
+                    WHERE dining_table_id = ? 
+                      AND status IN ('draft', 'ordered') 
+                      AND (reservation_id IS NULL OR reservation_id != ?)
+                ");
+                $stmtAktif->execute([$res['dining_table_id'], $id]);
+                $hasOtherActiveOrder = (int)$stmtAktif->fetchColumn() > 0;
+
+                if ($tableStatus === 'occupied' || $hasOtherActiveOrder) {
+                    throw new Exception("Gagal Check-In: Meja masih terisi tamu lain! Selesaikan pembayaran atau kosongkan meja terlebih dahulu.");
+                }
+
+                // Jika aman, lakukan check-in
+                $db->prepare("UPDATE reservations SET status = 'checked_in' WHERE id = ?")->execute([$id]);
+                $db->prepare("UPDATE dining_tables SET status = 'occupied' WHERE id = ?")->execute([$res['dining_table_id']]);
+
+                // Cek apakah sudah ada order pre-order
+                $cekOrd = $db->prepare("SELECT id FROM orders WHERE reservation_id = ?");
+                $cekOrd->execute([$id]);
+                $ordId = $cekOrd->fetchColumn();
+
+                if (!$ordId) {
+                    $orderNum = 'TS-' . date('ymd') . '-' . rand(100, 999);
+                    $db->prepare("INSERT INTO orders (order_number, reservation_id, dining_table_id, user_id, guest_name, pax, order_type, status) VALUES (?, ?, ?, ?, ?, ?, 'dine_in', 'draft')")
+                       ->execute([$orderNum, $id, $res['dining_table_id'], $_SESSION['user_id'], $res['guest_name'], $res['pax']]);
+                }
+
+                $db->commit();
+                header("Location: pos.php?table_id=" . $res['dining_table_id']);
+                exit;
+            } catch (Exception $e) {
+                if ($db->inTransaction()) {
+                    $db->rollBack();
+                }
+                header("Location: reservations.php?err=" . urlencode($e->getMessage()));
+                exit;
             }
-            header("Location: pos.php?table_id=" . $res['dining_table_id']);
-            exit;
         }
     }
     header("Location: reservations.php?msg=updated");
@@ -62,6 +93,10 @@ require_once __DIR__ . '/../../includes/navbar.php';
 
 <?php if (isset($_GET['msg'])): ?>
     <div class="alert alert-success">Status reservasi berhasil diperbarui!</div>
+<?php endif; ?>
+
+<?php if (isset($_GET['err'])): ?>
+    <div class="alert alert-danger"><?= AuthHelper::e($_GET['err']) ?></div>
 <?php endif; ?>
 
 <div class="card">
