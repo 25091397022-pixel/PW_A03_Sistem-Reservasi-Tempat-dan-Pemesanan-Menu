@@ -65,6 +65,14 @@ require_once __DIR__ . '/../includes/navbar.php';
         <div style="text-align:center; margin-top:16px; font-size:0.9rem;">
             Belum punya akun pelanggan? <a href="register.php" style="color:var(--primary); font-weight:600;">Daftar di sini</a>
         </div>
+        <div style="text-align:center; margin-top:12px;">
+            <a href="https://wa.me/6282138700869?text=Halo%20Admin%20Teman%20Setia%20Surabaya%2C%20saya%20lupa%20password%20akun%20customer.%20Mohon%20bantu%20reset%20sandi%20untuk%20email%3A%20"
+                target="_blank"
+                style="font-size:.9rem; color:var(--primary); text-decoration:none;">
+                Lupa Sandi? Hubungi Admin
+            </a>
+        </div>
+
     </div>
 </div>
 

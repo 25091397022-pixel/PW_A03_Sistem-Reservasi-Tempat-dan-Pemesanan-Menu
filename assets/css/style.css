@@ -350,3 +350,15 @@ footer {
     font-size: 0.85rem;
     color: var(--text-muted);
 }
+
+@media print {
+    .no-print,
+    nav,
+    .navbar {
+        display: none !important;
+    }
+    .card {
+        box-shadow: none !important;
+        border: 1px solid #ddd !important;
+    }
+}

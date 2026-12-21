@@ -19,10 +19,12 @@ $baseUrl = AuthHelper::getBaseUrl() . '/public';
             <a href="<?= $baseUrl ?>/admin/areas_tables.php" class="<?= $currentPage === 'areas_tables.php' ? 'active' : '' ?>">Area & Meja</a>
             <a href="<?= $baseUrl ?>/admin/promos.php" class="<?= $currentPage === 'promos.php' ? 'active' : '' ?>">Promo</a>
             <a href="<?= $baseUrl ?>/admin/users.php" class="<?= $currentPage === 'users.php' ? 'active' : '' ?>">Pengguna</a>
+            <a href="<?= $baseUrl ?>/admin/sales_recap.php">Sales Recap</a>
         <?php elseif ($role === 'cashier'): ?>
             <a href="<?= $baseUrl ?>/cashier/pos.php" class="<?= $currentPage === 'pos.php' ? 'active' : '' ?>">Denah & POS</a>
             <a href="<?= $baseUrl ?>/cashier/reservations.php" class="<?= $currentPage === 'reservations.php' ? 'active' : '' ?>">Reservasi Masuk</a>
             <a href="<?= $baseUrl ?>/cashier/kitchen.php" class="<?= $currentPage === 'kitchen.php' ? 'active' : '' ?>">Antrean Dapur</a>
+            <a href="<?= $baseUrl ?>/cashier/history.php">Riwayat</a>
         <?php elseif ($role === 'customer'): ?>
             <a href="<?= $baseUrl ?>/index.php" class="<?= $currentPage === 'index.php' ? 'active' : '' ?>">Katalog Menu</a>
             <a href="<?= $baseUrl ?>/customer/reservation.php" class="<?= $currentPage === 'reservation.php' ? 'active' : '' ?>">Reservasi Meja</a>

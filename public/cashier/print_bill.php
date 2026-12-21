@@ -83,6 +83,13 @@ $baseUrl = AuthHelper::getBaseUrl();
         <a href="pos.php" style="flex:1; padding:10px; text-align:center; background:#eee; color:#000; text-decoration:none;">Kembali ke POS</a>
     </div>
 </div>
-
+<div class="no-print" style="margin-top:20px; display:flex; gap:10px;">
+    <button onclick="window.print()" style="flex:1; padding:10px; cursor:pointer; font-weight:bold;">Cetak Struk</button>
+    <?php if (isset($_GET['reprint']) && $_GET['reprint'] == '1'): ?>
+        <a href="history.php" style="flex:1; padding:10px; text-align:center; background:#eee; color:#000; text-decoration:none;">Kembali ke Riwayat</a>
+    <?php else: ?>
+        <a href="pos.php" style="flex:1; padding:10px; text-align:center; background:#eee; color:#000; text-decoration:none;">Kembali ke POS</a>
+    <?php endif; ?>
+</div>
 </body>
 </html>
