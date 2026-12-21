@@ -22,7 +22,7 @@ Proyek Mata Kuliah **Pemrograman Web** — Kelompok A03 (D4 Manajemen Informatik
 | **Anggota 3**<br>Vita Citra Rini<br>(25091397034) | **POS Kasir, Dapur & Laporan** | • Modul Kasir: Denah meja interaktif (Vanilla JS / Fetch), check-in reservasi (dengan validasi anti *double booking*), dan input *walk-in*.<br>• Pengelolaan keranjang pesanan meja, penerapan kode promo, Void Order dengan OTP Admin, dan antrean dapur.<br>• Logika kalkulasi tagihan otomatis (Service 3% & Pajak 10%), transaksi pembayaran, cetak & *reprint bill*.<br>• Dashboard penjualan, statistik & *sales recap* harian/top menu untuk Admin. |
 
 ## Cara Menjalankan di Server Lokal (XAMPP / Laragon)
-1. Ekstrak folder `sistem-reservasi-resto` ke dalam `C:\xampp\htdocs\` atau `C:\laragon\www\`.
+1. Ekstrak folder `PW_A03_Sistem-Reservasi-Tempat-dan-Pemesanan-Menu` ke dalam `C:\xampp\htdocs\` atau `C:\laragon\www\`.
 2. Aktifkan **Apache** dan **MySQL**.
 3. Buka `http://localhost/phpmyadmin`, buat database `db_reservasi_resto`, lalu impor file `database/db_reservasi_resto.sql`.
 4. (Opsional) Jalankan `composer dump-autoload` di terminal dalam folder proyek.
