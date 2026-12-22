@@ -3,9 +3,9 @@
 Proyek Mata Kuliah **Pemrograman Web** — Kelompok A03 (D4 Manajemen Informatika, Fakultas Vokasi, Universitas Negeri Surabaya, 2026).
 
 ## Anggota Kelompok
-1. **Zaskiya Dwi Adea Mecca** (25091397016)
-2. **Rizky Caecar Ramadhana** (25091397022)
-3. **Vita Citra Rini** (25091397034)
+1. **Rizky Caecar Ramadhana** (25091397022)
+2. **Vita Citra Rini** (25091397034)
+3. **Zaskiya Dwi Adea Mecca** (25091397016)
 
 ## Spesifikasi Teknis (Sesuai Ketentuan)
 - **Backend:** PHP 8.x Native OOP (Tanpa Framework)
