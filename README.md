@@ -7,7 +7,7 @@ Proyek Mata Kuliah **Pemrograman Web** — Kelompok A03 (D4 Manajemen Informatik
 2. **Vita Citra Rini** (25091397034)
 3. **Zaskiya Dwi Adea Mecca** (25091397016)
 
-## Spesifikasi Teknis (Sesuai Ketentuan)
+## Spesifikasi Teknis
 - **Backend:** PHP 8.x Native OOP (Tanpa Framework)
 - **Autoloading:** Composer PSR-4 (`App\` -> `app/`)
 - **Database:** MySQL / MariaDB (11 Tabel Relasional)
